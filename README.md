@@ -1,6 +1,15 @@
+# cub3D
+
+<p>
+  <img src="https://img.shields.io/badge/language-C-00599C?style=flat-square&logo=c&logoColor=white" alt="C">
+  <img src="https://img.shields.io/badge/graphics-MiniLibX-4c1?style=flat-square" alt="MiniLibX">
+</p>
+
 *This project has been created as part of the 42 curriculum by lmouta-g, agoram.*
 
-# Description
+---
+
+## Description
 
 `cub3D` is a small first-person 3D maze renderer written in C with the
 miniLibX, inspired by Wolfenstein 3D. The 3D view is built with **ray-casting**:
@@ -20,8 +29,9 @@ It supports:
 - A strict parser: any misconfiguration prints `Error` followed by an explicit
   message and the program exits cleanly.
 
-# Instructions
+## Instructions
 
+On Linux, install Make, a C compiler and the X11 and Xext development headers and libraries. Running the renderer requires an X11 display.
 
 ```sh
 make        # build libft, the miniLibX and ./cub3D
@@ -43,7 +53,7 @@ make bonus  # build ./cub3D_bonus with wall collisions
 | `←` / `→` | look left / right   |
 | `ESC`     | quit                |
 
-## Scene file format
+### Scene file format
 
 ```
 NO ./assets/textures/north.xpm
@@ -61,7 +71,7 @@ C 225,30,0
 111111
 ```
 
-# Project structure
+## Project structure
 
 - `inc/`: the project header (structs, macros, prototypes).
 - `libs/`: the libft (helpers and the arena allocator) and the miniLibX.
@@ -71,7 +81,7 @@ C 225,30,0
 - `src/events/`: hooks, keys and player movement.
 - `src/utils/`: errors, cleanup and small helpers.
 
-# Resources
+## Resources
 
 - Lode Vandevenne, *Raycasting* tutorial:
   https://lodev.org/cgtutor/raycasting.html
