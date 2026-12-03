@@ -1,4 +1,5 @@
 NAME        = cub3D
+BONUS_NAME  = cub3D_bonus
 
 CC          = cc
 CFLAGS      = -Wall -Wextra -Werror
@@ -31,16 +32,15 @@ SRC_FILES   = main.c \
 			  render/frame.c \
 			  events/hooks.c \
 			  events/keys.c \
-			  events/move.c \
 			  events/controls.c \
 			  utils/error.c \
 			  utils/cleanup.c \
 			  utils/str_utils.c \
 			  utils/map_utils.c
 
-SRCS        = $(addprefix $(SRC_DIR), $(SRC_FILES))
-
 OBJS        = $(addprefix $(OBJ_DIR), $(SRC_FILES:.c=.o))
+MOVE_OBJ    = $(OBJ_DIR)events/move.o
+BONUS_OBJ   = $(OBJ_DIR)events/move_bonus.o
 
 GREEN       = \033[0;32m
 YELLOW      = \033[0;33m
@@ -48,10 +48,13 @@ RESET       = \033[0m
 
 all: $(NAME)
 
-$(NAME): $(LIBFT) $(MLX) $(OBJS)
-	@echo "$(YELLOW)Linking $(NAME)...$(RESET)"
-	@$(CC) $(CFLAGS) $(OBJS) $(LIBS) -o $(NAME)
-	@echo "$(GREEN)Done! ./$(NAME) is ready.$(RESET)"
+$(NAME): $(MOVE_OBJ)
+$(BONUS_NAME): $(BONUS_OBJ)
+
+$(NAME) $(BONUS_NAME): $(LIBFT) $(MLX) $(OBJS)
+	@echo "$(YELLOW)Linking $@...$(RESET)"
+	@$(CC) $(CFLAGS) $(filter %.o,$^) $(LIBS) -o $@
+	@echo "$(GREEN)Done! ./$@ is ready.$(RESET)"
 
 $(LIBFT): FORCE
 	@$(MAKE) -C $(LIBFT_DIR) --no-print-directory
@@ -74,14 +77,14 @@ clean:
 
 fclean: clean
 	@echo "$(YELLOW)Cleaning executable...$(RESET)"
-	@rm -f $(NAME)
+	@rm -f $(NAME) $(BONUS_NAME)
 	@$(MAKE) -C $(LIBFT_DIR) fclean --no-print-directory
 
 re:
 	@$(MAKE) fclean --no-print-directory
 	@$(MAKE) all --no-print-directory
 
-bonus: all
+bonus: $(BONUS_NAME)
 
 FORCE:
 

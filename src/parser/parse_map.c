@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "../../inc/cub3d.h"
+#include <limits.h>
 
 /* Tell whether c is allowed inside the map */
 static int	is_map_char(char c)
@@ -62,6 +63,8 @@ static int	scan_row(t_scene *scene, int y)
 	int		x;
 
 	row = scene->map.grid[y];
+	if (string_length(row) > INT_MAX)
+		return (print_error("map row is too wide"));
 	x = 0;
 	while (row[x])
 	{
@@ -87,7 +90,7 @@ int	parse_map(t_scene *scene, char **lines, t_arena *arena)
 	lines[scene->map.height] = NULL;
 	scene->map.grid = lines;
 	scene->map.row_len = arena_alloc(arena,
-			sizeof(int) * (scene->map.height + 1));
+			sizeof(int) * scene->map.height);
 	if (!scene->map.row_len)
 		return (print_error("memory allocation failed"));
 	y = 0;

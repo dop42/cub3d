@@ -21,12 +21,10 @@
 # define WIN_H 720
 # define WIN_TITLE "cub3D"
 
-# define MAX_FILE_SIZE 16777216
 # define MOVE_SPEED 3.0
 # define ROT_SPEED 2.2
 # define FOV_PLANE 0.66
 # define MAX_DT 0.05
-# define WALL_MARGIN 0.2
 # define TEX_COUNT 4
 
 # define KEY_ESC 65307
@@ -157,7 +155,7 @@ int		parse_scene(t_ctx *ctx, char *path);
 char	**read_scene_file(t_ctx *ctx, char *path);
 /* Parse texture and color lines until the first map line */
 int		parse_elements(t_scene *scene, char **lines, int *i);
-/* Store the single .xpm path that follows a texture identifier */
+/* Store the single texture path that follows a texture identifier */
 int		parse_texture(t_scene *scene, char *str, int id);
 /* Parse a "R,G,B" color into the floor or ceiling slot */
 int		parse_color(t_scene *scene, char *str, int elem);
@@ -193,6 +191,8 @@ int		key_press(int key, t_ctx *ctx);
 int		key_release(int key, t_ctx *ctx);
 /* Update the held state of a movement or rotation key */
 void	set_key(t_keys *keys, int key, bool state);
+/* Apply a movement step to the player position */
+void	move_player(t_ctx *ctx, double dx, double dy);
 /* Move and rotate the player from held keys, return 1 if it changed */
 int		update_player(t_ctx *ctx, double dt);
 /* Rotate the direction and camera plane by angle radians */

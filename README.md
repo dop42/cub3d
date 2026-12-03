@@ -16,7 +16,7 @@ It supports:
 - Smooth movement with `W` `A` `S` `D`, looking around with the `←` `→` arrows.
 - Movement speed independent from the frame rate (`gettimeofday`).
 - Clean exit with `ESC` or the red cross of the window.
-- Wall collisions keep the player inside walkable cells.
+- In the bonus version, wall collisions keep the player inside walkable cells.
 - A strict parser: any misconfiguration prints `Error` followed by an explicit
   message and the program exits cleanly.
 
@@ -26,13 +26,14 @@ It supports:
 ```sh
 make        # build libft, the miniLibX and ./cub3D
 make clean  # remove object files
-make fclean # remove objects, libraries and the binary
+make fclean # remove objects, libraries and both binaries
 make re     # rebuild from scratch
-make bonus  # alias for the same build; no separate bonus executable
+make bonus  # build ./cub3D_bonus with wall collisions
 ```
 
 ```sh
 ./cub3D assets/maps/subject.cub
+./cub3D_bonus assets/maps/subject.cub  # after make bonus
 ```
 
 | Key       | Action              |

@@ -46,3 +46,26 @@ int	get_move_vector(t_ctx *ctx, double *mx, double *my)
 	*my /= len;
 	return (1);
 }
+
+int	update_player(t_ctx *ctx, double dt)
+{
+	double	mx;
+	double	my;
+	int		changed;
+
+	changed = 0;
+	if (get_move_vector(ctx, &mx, &my))
+	{
+		move_player(ctx, mx * MOVE_SPEED * dt, my * MOVE_SPEED * dt);
+		changed = 1;
+	}
+	if (ctx->keys.left != ctx->keys.right)
+	{
+		if (ctx->keys.right)
+			rotate_player(&ctx->player, ROT_SPEED * dt);
+		else
+			rotate_player(&ctx->player, -ROT_SPEED * dt);
+		changed = 1;
+	}
+	return (changed);
+}

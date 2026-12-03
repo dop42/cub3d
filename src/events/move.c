@@ -11,51 +11,20 @@
 /* ************************************************************************** */
 
 #include "../../inc/cub3d.h"
-/* The player may only stand on floor cells */
-static int	can_walk(t_ctx *ctx, double x, double y)
+
+/* Keep the player within the map when crossing walls in the mandatory game */
+void	move_player(t_ctx *ctx, double dx, double dy)
 {
-	return (get_cell(&ctx->scene.map, (int)x, (int)y) == '0');
-}
+	double	x;
+	double	y;
 
-/* Keep the camera WALL_MARGIN away from walls in the direction of motion */
-static double	margin(double d)
-{
-	if (d < 0)
-		return (-WALL_MARGIN);
-	return (WALL_MARGIN);
-}
-
-/* Move one axis at a time so a wall never lets the player cut a corner */
-static void	try_move(t_ctx *ctx, double dx, double dy)
-{
-	t_player	*p;
-
-	p = &ctx->player;
-	if (dx != 0 && can_walk(ctx, p->x + dx + margin(dx), p->y))
-		p->x += dx;
-	if (dy != 0 && can_walk(ctx, p->x, p->y + dy + margin(dy)))
-		p->y += dy;
-}
-
-int	update_player(t_ctx *ctx, double dt)
-{
-	double	mx;
-	double	my;
-	int		changed;
-
-	changed = 0;
-	if (get_move_vector(ctx, &mx, &my))
+	x = ctx->player.x + dx;
+	y = ctx->player.y + dy;
+	if (x >= 0 && x < ctx->scene.map.width
+		&& y >= 0 && y < ctx->scene.map.height
+		&& get_cell(&ctx->scene.map, (int)x, (int)y) != ' ')
 	{
-		try_move(ctx, mx * MOVE_SPEED * dt, my * MOVE_SPEED * dt);
-		changed = 1;
+		ctx->player.x = x;
+		ctx->player.y = y;
 	}
-	if (ctx->keys.left != ctx->keys.right)
-	{
-		if (ctx->keys.right)
-			rotate_player(&ctx->player, ROT_SPEED * dt);
-		else
-			rotate_player(&ctx->player, -ROT_SPEED * dt);
-		changed = 1;
-	}
-	return (changed);
 }

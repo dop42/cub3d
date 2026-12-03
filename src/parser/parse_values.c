@@ -15,21 +15,19 @@
 /* Read one decimal component in [0,255], spaces around are allowed */
 static int	parse_component(char **str, int *value)
 {
-	int	digits;
-
 	*str = skip_spaces(*str);
+	if (!is_digit(**str))
+		return (1);
 	*value = 0;
-	digits = 0;
 	while (is_digit(**str))
 	{
 		*value = *value * 10 + (**str - '0');
 		if (*value > 255)
 			return (1);
-		digits++;
 		(*str)++;
 	}
 	*str = skip_spaces(*str);
-	return (digits == 0);
+	return (0);
 }
 
 int	parse_color(t_scene *scene, char *str, int elem)
@@ -70,8 +68,6 @@ int	parse_texture(t_scene *scene, char *str, int id)
 	if (*skip_spaces(end))
 		return (print_error_arg("unexpected data after texture path", str));
 	*end = '\0';
-	if (!has_extension(str, ".xpm"))
-		return (print_error_arg("texture must be a .xpm file", str));
 	scene->tex_path[id] = str;
 	return (0);
 }

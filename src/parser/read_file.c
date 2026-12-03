@@ -11,7 +11,10 @@
 /* ************************************************************************** */
 
 #include "../../inc/cub3d.h"
+#include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#include <stdint.h>
 
 /* Read fd until the end, counting bytes and lines, return -1 on error */
 static ssize_t	count_bytes(int fd, size_t *size, size_t *lines)
@@ -23,13 +26,16 @@ static ssize_t	count_bytes(int fd, size_t *size, size_t *lines)
 	ret = read(fd, buf, sizeof(buf));
 	while (ret > 0)
 	{
+		if ((size_t)ret >= SIZE_MAX - *size)
+		{
+			errno = EOVERFLOW;
+			return (-1);
+		}
 		i = 0;
 		while (i < ret)
 			if (buf[i++] == '\n')
 				(*lines)++;
 		*size += ret;
-		if (*size > MAX_FILE_SIZE)
-			return (0);
 		ret = read(fd, buf, sizeof(buf));
 	}
 	return (ret);
@@ -52,8 +58,6 @@ static int	measure_file(char *path, size_t *size, size_t *lines)
 		return (1);
 	}
 	close(fd);
-	if (*size > MAX_FILE_SIZE)
-		return (print_error("scene file is too large"));
 	return (0);
 }
 
@@ -112,12 +116,18 @@ char	**read_scene_file(t_ctx *ctx, char *path)
 {
 	size_t	size;
 	size_t	count;
+	size_t	row_size;
+	size_t	padding;
 	char	*content;
 
 	if (measure_file(path, &size, &count) != 0)
 		return (NULL);
-	ctx->arena = create_arena(size + 1 + (count + 1) * sizeof(char *)
-			+ (count + 1) * sizeof(int) + 64);
+	row_size = sizeof(char *) + sizeof(int);
+	padding = 1 + 3 * sizeof(void *);
+	if (count > INT_MAX || size > SIZE_MAX - padding
+		|| count + 1 > (SIZE_MAX - size - padding) / row_size)
+		return (print_error("scene file is too large"), NULL);
+	ctx->arena = create_arena(size + padding + (count + 1) * row_size);
 	if (!ctx->arena)
 		return (print_error("memory allocation failed"), NULL);
 	content = load_file(path, size, ctx->arena);
